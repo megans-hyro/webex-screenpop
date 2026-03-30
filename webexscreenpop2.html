@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Hyro to Webex Screen Pop</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#e9edf2;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px}
+.shell{width:100%;max-width:1080px;border-radius:8px;overflow:hidden;box-shadow:0 6px 36px rgba(0,0,0,.18);display:flex;flex-direction:column;background:#fff}
+.hdr{height:50px;background:#fff;border-bottom:1px solid #dde1e7;display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0}
+.hdr-logo{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#111}
+.hdr-logo svg{width:26px;height:26px}
+.hdr-spacer{flex:1}
+.timer{font-size:12px;color:#555;font-variant-numeric:tabular-nums;display:none}
+.timer.on{display:block}
+.status-pill{display:flex;align-items:center;gap:5px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:99px;padding:3px 11px;font-size:11px;font-weight:700;color:#15803d}
+.status-pill.engaged{background:#fff7ed;border-color:#fed7aa;color:#c2410c}
+.sdot{width:7px;height:7px;border-radius:50%;background:#22c55e}
+.status-pill.engaged .sdot{background:#f97316}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#0b5394,#1a73e8);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.body{display:flex;flex:1;min-height:580px}
+.nav{width:46px;background:#fff;border-right:1px solid #dde1e7;display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:3px;flex-shrink:0}
+.ni{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;color:#6b7280}
+.ni.active{background:#e8f0fe;color:#1a73e8}
+.ni:hover:not(.active){background:#f3f4f6}
+.tasks{width:210px;background:#fff;border-right:1px solid #dde1e7;display:flex;flex-direction:column;flex-shrink:0}
+.tasks-hdr{padding:9px 11px 6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#6b7280;border-bottom:1px solid #f0f0f0}
+.ti{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid #f5f5f5;cursor:pointer}
+.ti:hover{background:#f9fafb}
+.ti.active{background:#e8f0fe}
+.ti-ico{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.green-ico{background:#dcfce7}.blue-ico{background:#dbeafe}.gray-ico{background:#f3f4f6}
+.ti-info{flex:1;min-width:0}
+.ti-name{font-size:11px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti-sub{font-size:10px;color:#9ca3af}
+.ti-time{font-size:10px;color:#9ca3af;flex-shrink:0}
+.accept-btn{background:#22c55e;color:#fff;border:none;border-radius:5px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0}
+.accept-btn:hover{background:#16a34a}
+.aih{border-top:1px solid #e5e7eb;margin-top:auto}
+.aih-hdr{padding:7px 11px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#6b7280;border-bottom:1px solid #f0f0f0}
+.aih-tabs{display:flex;padding:0 8px;border-bottom:1px solid #f0f0f0}
+.aih-tab{padding:4px 7px;font-size:10px;color:#9ca3af;cursor:pointer;border-bottom:2px solid transparent}
+.aih-tab.active{color:#1a73e8;border-bottom-color:#1a73e8}
+.aih-row{display:flex;align-items:center;gap:7px;padding:6px 11px;border-bottom:1px solid #f5f5f5}
+.aih-ico{width:24px;height:24px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.aih-txt{flex:1;min-width:0}
+.aih-n{font-size:11px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aih-s{font-size:10px;color:#9ca3af}
+.aih-t{font-size:10px;color:#9ca3af}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.ic{background:#fff;border-bottom:1px solid #dde1e7;padding:10px 14px;display:none;gap:10px;align-items:center}
+.ic.on{display:flex}
+.ic-caller{flex:1}
+.ic-num{font-size:15px;font-weight:700;color:#111}
+.ic-q{font-size:11px;color:#6b7280;display:flex;align-items:center;gap:4px}
+.ic-q .qdot{width:6px;height:6px;border-radius:50%;background:#22c55e}
+.ic-btns{display:flex;gap:5px;flex-wrap:wrap}
+.cb{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #dde1e7;background:#f9fafb;color:#374151;cursor:pointer}
+.cb:hover{background:#f0f0f0}
+.cb.end{background:#ef4444;color:#fff;border-color:#ef4444}
+.cb.end:hover{background:#dc2626}
+.cb.xfer{background:#3b82f6;color:#fff;border-color:#3b82f6}
+.content{flex:1;display:flex;overflow:hidden;position:relative}
+.placeholder{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9ca3af;gap:8px;text-align:center;padding:32px}
+.placeholder p{font-size:13px}
+.aux{flex:1;display:none;flex-direction:column;overflow:hidden}
+.aux.on{display:flex}
+.aux-grid{background:#fff;border-bottom:1px solid #dde1e7;padding:10px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px 14px}
+.af label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6b7280;margin-bottom:2px}
+.af span{font-size:12px;color:#111;font-weight:500}
+.af .mono{font-family:monospace;font-size:12px}
+.aux-actions{background:#fff;border-bottom:1px solid #dde1e7;padding:6px 14px;display:flex;justify-content:flex-end;gap:6px}
+.aux-btn{padding:4px 14px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid #dde1e7;background:#f9fafb;color:#374151}
+.aux-btn.pri{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.tab-bar{background:#fff;border-bottom:1px solid #dde1e7;display:flex;padding:0 14px}
+.tab{padding:9px 14px;font-size:12px;font-weight:600;color:#6b7280;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:#1a73e8;border-bottom-color:#1a73e8}
+.tab:hover:not(.active){color:#374151}
+.tab-body{flex:1;overflow-y:auto;background:#f9fafb}
+.pane{display:none;padding:14px}
+.pane.active{display:block}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:7px;margin-bottom:10px;overflow:hidden}
+.card-hdr{background:#f8fafc;border-bottom:1px solid #e5e7eb;padding:7px 12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#6b7280}
+.card-body{padding:10px 12px}
+.intent-pill{display:inline-flex;align-items:center;gap:5px;background:#dbeafe;color:#1d4ed8;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:600;margin-bottom:8px}
+.conf-row{display:flex;align-items:center;gap:8px;font-size:11px;color:#6b7280}
+.conf-outer{flex:1;height:5px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+.conf-inner{height:100%;background:#3b82f6;border-radius:99px;width:0;transition:width 1s ease .3s}
+.sum-p{font-size:12px;color:#374151;line-height:1.6;margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;border-radius:5px;padding:2px 7px;font-size:10px;font-weight:600}
+.tp{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tp-node{display:flex;align-items:center;gap:4px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:4px 9px;font-size:11px;color:#374151}
+.tp-node.cur{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:700}
+.tp-arr{color:#9ca3af;font-size:14px}
+.hist-date{font-size:10px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin:8px 0 5px}
+.hist-item{display:flex;align-items:center;gap:8px;padding:7px 9px;background:#fff;border:1px solid #e5e7eb;border-radius:6px;margin-bottom:5px}
+.hist-ico{width:28px;height:28px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.hist-txt{flex:1}
+.hist-title{font-size:11px;font-weight:600;color:#111}
+.hist-sub{font-size:10px;color:#9ca3af}
+.hist-time{font-size:10px;color:#9ca3af}
+.msg{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.msg .who{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.bubble{display:inline-block;max-width:86%;padding:6px 10px;border-radius:9px;font-size:11px;line-height:1.5}
+.msg.hyro .who{color:#7c3aed}
+.msg.hyro .bubble{background:#f5f3ff;color:#1e1b4b;border-bottom-left-radius:2px}
+.msg.caller{align-items:flex-end}
+.msg.caller .who{color:#1a73e8}
+.msg.caller .bubble{background:#eff6ff;color:#1e3a5f;border-bottom-right-radius:2px}
+.dc{background:#1e2d40;padding:11px 14px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;flex-shrink:0}
+.dc-label{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.7px;font-weight:600;flex-shrink:0}
+.dc-sel{background:#2d3f55;color:#fff;border:1px solid #3d5470;border-radius:5px;padding:6px 9px;font-size:11px;cursor:pointer;outline:none}
+.dc-btn{background:#1a73e8;color:#fff;border:none;padding:7px 16px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px}
+.dc-btn:hover{background:#1558b0}
+.dc-rst{background:transparent;color:#64748b;border:1px solid #3d5470;padding:7px 12px;border-radius:5px;font-size:11px;cursor:pointer}
+.dc-rst:hover{color:#fff}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="hdr">
+    <div class="hdr-logo">
+      <svg viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="13" fill="#07060f"/><path d="M18.5 9.5A6.5 6.5 0 1 0 18.5 16.5" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      Webex Contact Center
+    </div>
+    <div class="hdr-spacer"></div>
+    <span class="timer" id="timer">00:00</span>
+    <div class="status-pill" id="statusPill"><div class="sdot"></div><span id="statusText">Available</span></div>
+    <div class="avatar">SM</div>
+  </div>
+  <div class="body">
+    <div class="nav">
+      <div class="ni active">🏠</div>
+      <div class="ni">📋</div>
+      <div class="ni">📊</div>
+      <div class="ni">💬</div>
+      <div class="ni">✉️</div>
+    </div>
+    <div class="tasks">
+      <div class="tasks-hdr">Task List</div>
+      <div class="ti active" id="activeTask" style="display:none">
+        <div class="ti-ico green-ico">📞</div>
+        <div class="ti-info"><div class="ti-name" id="activeTaskName">—</div><div class="ti-sub">Voice · IVR_Queue_1</div></div>
+        <div class="ti-time" id="activeTaskTime">00:00</div>
+      </div>
+      <div class="ti" id="incomingTask" style="display:none">
+        <div class="ti-ico green-ico">📞</div>
+        <div class="ti-info"><div class="ti-name" id="incomingName">Incoming...</div><div class="ti-sub">IVR_Queue_1</div></div>
+        <button class="accept-btn" onclick="answerCall()">Accept</button>
+      </div>
+      <div class="ti"><div class="ti-ico blue-ico">✉️</div><div class="ti-info"><div class="ti-name">michael@gmail.com</div><div class="ti-sub">Email Queue</div></div><div class="ti-time">18:42</div></div>
+      <div class="ti"><div class="ti-ico gray-ico">💬</div><div class="ti-info"><div class="ti-name">Chat – Anon User</div><div class="ti-sub">Chat Queue</div></div><div class="ti-time">05:11</div></div>
+      <div class="aih">
+        <div class="aih-hdr">Agent History</div>
+        <div class="aih-tabs"><div class="aih-tab active">All</div><div class="aih-tab">📞</div><div class="aih-tab">✉️</div></div>
+        <div class="aih-row"><div class="aih-ico">📞</div><div class="aih-txt"><div class="aih-n">+1 (512) 555-0192</div><div class="aih-s">IVR_Queue_1 · 3:22</div></div><div class="aih-t">10:45 AM</div></div>
+        <div class="aih-row"><div class="aih-ico">📞</div><div class="aih-txt"><div class="aih-n">+1 (646) 555-0374</div><div class="aih-s">IVR_Queue_1 · 1:58</div></div><div class="aih-t">10:12 AM</div></div>
+        <div class="aih-row"><div class="aih-ico">📞</div><div class="aih-txt"><div class="aih-n">Jason Welch</div><div class="aih-s">IVR_Queue_1 · 4:07</div></div><div class="aih-t">09:38 AM</div></div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="ic" id="ic">
+        <div class="ic-caller"><div class="ic-num" id="icNum">—</div><div class="ic-q"><div class="qdot"></div><span>IVR_Queue_1</span></div></div>
+        <div class="ic-btns">
+          <button class="cb">⏸ Hold</button>
+          <button class="cb">👥 Consult</button>
+          <button class="cb xfer">🔀 Transfer</button>
+          <button class="cb">⏺ Pause Rec.</button>
+          <button class="cb end" onclick="resetDemo()">✕ End</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="placeholder" id="ph">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="#d1d5db"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+          <p>No active interaction.<br>Use the controls below to simulate a Hyro transfer.</p>
+        </div>
+        <div class="aux" id="aux">
+          <div class="aux-grid">
+            <div class="af"><label>Phone Number</label><span class="mono" id="auxPhone">—</span></div>
+            <div class="af"><label>DNS</label><span>+1-800-902-8989</span></div>
+            <div class="af"><label>Queue</label><span>IVR_Queue_1</span></div>
+            <div class="af"><label>IVR Path</label><span>IVR_Path1</span></div>
+            <div class="af"><label>Queue Name</label><span>IVR_Queue_1</span></div>
+            <div class="af"><label>RDNA</label><span>32</span></div>
+            <div class="af"><label>Account #</label><span id="auxAcct">—</span></div>
+            <div class="af"><label>Time w/ Hyro AI</label><span id="auxWait">—</span></div>
+          </div>
+          <div class="aux-actions"><button class="aux-btn">Revert</button><button class="aux-btn pri">Save</button></div>
+          <div class="tab-bar">
+            <div class="tab active" onclick="switchTab('sp',this)">🤖 Hyro Screen Pop</div>
+            <div class="tab" onclick="switchTab('journey',this)">Customer Journey</div>
+            <div class="tab" onclick="switchTab('hist',this)">Contact History</div>
+            <div class="tab" onclick="switchTab('tx',this)">Transcript</div>
+          </div>
+          <div class="tab-body">
+            <div class="pane active" id="pane-sp">
+              <div class="card"><div class="card-hdr">🎯 Detected Intent</div><div class="card-body"><div class="intent-pill" id="intentPill">—</div><div class="conf-row"><span>Confidence</span><div class="conf-outer"><div class="conf-inner" id="confBar"></div></div><span id="confPct">—</span></div></div></div>
+              <div class="card"><div class="card-hdr">📝 AI Conversation Summary</div><div class="card-body"><p class="sum-p" id="sumText">—</p><div class="tags" id="tagRow"></div></div></div>
+              <div class="card"><div class="card-hdr">🔀 Transfer Path</div><div class="card-body"><div class="tp"><div class="tp-node">📱 Caller</div><div class="tp-arr">→</div><div class="tp-node">🤖 Hyro AI</div><div class="tp-arr">→</div><div class="tp-node cur">🎧 Live Agent</div></div></div></div>
+            </div>
+            <div class="pane" id="pane-journey">
+              <div class="card"><div class="card-hdr">👤 Customer Information</div><div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="af"><label>Name</label><span id="jName">—</span></div><div class="af"><label>Phone</label><span class="mono" id="jPhone">—</span></div><div class="af"><label>Contacts (10 days)</label><span>3</span></div><div class="af"><label>Contacts (24 hrs)</label><span>1</span></div></div></div>
+              <div class="card"><div class="card-hdr">📅 Recent Activity</div><div class="card-body">
+                <div class="hist-date">Today</div>
+                <div class="hist-item"><div class="hist-ico">📞</div><div class="hist-txt"><div class="hist-title" id="jIntent">—</div><div class="hist-sub">Inbound Call · <span style="color:#22c55e;font-weight:700">Ongoing</span></div></div><div class="hist-time">Now</div></div>
+                <div class="hist-date">March 21</div>
+                <div class="hist-item"><div class="hist-ico">📞</div><div class="hist-txt"><div class="hist-title">Billing Inquiry</div><div class="hist-sub">Inbound Call · Wrap Up: Resolved</div></div><div class="hist-time">2:15 PM</div></div>
+                <div class="hist-item"><div class="hist-ico">✉️</div><div class="hist-txt"><div class="hist-title">Account Update Email</div><div class="hist-sub">Email Queue</div></div><div class="hist-time">9:30 AM</div></div>
+              </div></div>
+            </div>
+            <div class="pane" id="pane-hist">
+              <div class="hist-date">Today</div>
+              <div class="hist-item"><div class="hist-ico">📞</div><div class="hist-txt"><div class="hist-title" id="hIntentToday">—</div><div class="hist-sub">IVR_Queue_1 · Ongoing</div></div><div class="hist-time">Now</div></div>
+              <div class="hist-date">March 21, 2025</div>
+              <div class="hist-item"><div class="hist-ico">📞</div><div class="hist-txt"><div class="hist-title">Billing Inquiry</div><div class="hist-sub">IVR_Queue_1 · 4:12</div></div><div class="hist-time">2:15 PM</div></div>
+              <div class="hist-item"><div class="hist-ico">📞</div><div class="hist-txt"><div class="hist-title">Account Question</div><div class="hist-sub">IVR_Queue_1 · 2:48</div></div><div class="hist-time">9:02 AM</div></div>
+              <div class="hist-date">March 14, 2025</div>
+              <div class="hist-item"><div class="hist-ico">📞</div><div class="hist-txt"><div class="hist-title">General Inquiry</div><div class="hist-sub">IVR_Queue_1 · 1:55</div></div><div class="hist-time">11:20 AM</div></div>
+            </div>
+            <div class="pane" id="pane-tx"><div id="txBody"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dc">
+    <span class="dc-label">🎮 Demo Controls</span>
+    <select class="dc-sel" id="scenSel">
+      <option value="billing">Scenario: Billing Dispute</option>
+      <option value="appt">Scenario: Appointment Scheduling</option>
+      <option value="tech">Scenario: Technical Support</option>
+      <option value="rx">Scenario: Prescription Refill</option>
+    </select>
+    <button class="dc-btn" onclick="triggerTransfer()">📞 Simulate Hyro Transfer</button>
+    <button class="dc-rst" onclick="resetDemo()">↺ Reset</button>
+  </div>
+</div>
+<script>
+const S={billing:{name:"Maria Gonzalez",phone:"+1 (512) 555-0192",acct:"ACC-8847291",wait:"2m 14s",intent:"Billing Dispute — Overcharge",conf:94,summary:"Caller was charged $142 on her last bill she believes is incorrect. Hyro confirmed the charge was applied on March 3rd as a plan change fee. Caller disputed and requested agent review. Hyro was unable to issue a credit autonomously.",tags:["Overcharge: $142.00","Date: March 3rd","Type: Plan Change Fee"],tx:[{w:"hyro",t:"Hi, you've reached our automated assistant. How can I help you today?"},{w:"caller",t:"I have a question about my bill. There's a charge I don't recognize."},{w:"hyro",t:"I can help with that. Can you tell me what the charge amount is?"},{w:"caller",t:"It's $142 — it showed up on March 3rd and I have no idea what it's for."},{w:"hyro",t:"I see that charge. It was applied as a plan change fee on March 3rd. Would you like to dispute this with a billing specialist?"},{w:"caller",t:"Yes, please transfer me to someone."},{w:"hyro",t:"Transferring you now. I've shared our conversation with the agent."}]},appt:{name:"James Okafor",phone:"+1 (646) 555-0374",acct:"PAT-3394820",wait:"0m 58s",intent:"Appointment Scheduling — Conflict",conf:88,summary:"Patient called to reschedule a dental appointment originally set for April 2nd at 10 AM with Dr. Ellison. Hyro found two available slots but patient had constraints and requested a scheduler for additional options.",tags:["Original: Apr 2 @ 10:00 AM","Provider: Dr. Ellison","Dept: Dental"],tx:[{w:"hyro",t:"Welcome! How can I assist you today?"},{w:"caller",t:"I need to reschedule my appointment with Dr. Ellison on April 2nd."},{w:"hyro",t:"I found your appointment for April 2nd at 10 AM. I have openings on April 5th at 2 PM and April 7th at 9 AM. Do either work?"},{w:"caller",t:"I can't do mornings and April 5th doesn't work either. Any other options?"},{w:"hyro",t:"Those are the next automated slots. Let me connect you with our scheduling team for more flexibility."}]},tech:{name:"Priya Sharma",phone:"+1 (408) 555-0581",acct:"SVC-1192044",wait:"4m 02s",intent:"Technical Support — Internet Outage",conf:97,summary:"Customer has had intermittent internet outages for 3 days. Hyro ran remote diagnostics: modem signal levels are normal but 18% packet loss detected. Hyro attempted two restart cycles without resolution. Escalated for manual technician review.",tags:["Packet Loss: 18%","Duration: 3 days","Device: Modem XG-500","Restarts: 2x"],tx:[{w:"hyro",t:"Hi! I'm here to help with technical issues. What's going on today?"},{w:"caller",t:"My internet keeps dropping. It's been happening for 3 days now."},{w:"hyro",t:"I'll run a quick remote diagnostic on your modem now."},{w:"hyro",t:"Diagnostic complete. Signal levels look normal, but I'm detecting 18% packet loss. I'll try a remote restart."},{w:"caller",t:"It's still dropping after the restart."},{w:"hyro",t:"I ran a second restart cycle — still seeing packet loss. This needs a technician. Connecting you now."}]},rx:{name:"Robert Chen",phone:"+1 (310) 555-0748",acct:"MRN-5502938",wait:"1m 33s",intent:"Prescription Refill — Controlled Substance",conf:91,summary:"Patient is requesting a refill for Adderall 20mg (Rx #88472). Hyro identified this as a Schedule II controlled substance requiring prescriber authorization before refill. Last fill was 28 days ago. Transferred for pharmacist review.",tags:["Drug: Adderall 20mg","Rx #88472","Schedule II","Last Fill: 28 days ago"],tx:[{w:"hyro",t:"Welcome to the pharmacy line. How can I help you?"},{w:"caller",t:"I need to refill my Adderall prescription."},{w:"hyro",t:"I found Rx #88472 for Adderall 20mg. Your last fill was 28 days ago."},{w:"caller",t:"Yes, that's the one."},{w:"hyro",t:"Adderall is a Schedule II controlled substance requiring prescriber authorization. Transferring you to our pharmacist."}]}};
+let state="idle",tint=null,secs=0;
+function triggerTransfer(){if(state!=="idle")return;state="ringing";const s=S[document.getElementById("scenSel").value];document.getElementById("incomingName").textContent=s.name;document.getElementById("incomingTask").style.display="flex";}
+function answerCall(){if(state!=="ringing")return;state="active";const k=document.getElementById("scenSel").value,s=S[k];document.getElementById("incomingTask").style.display="none";document.getElementById("activeTaskName").textContent=s.name;document.getElementById("activeTask").style.display="flex";document.getElementById("icNum").textContent=s.phone;document.getElementById("auxPhone").textContent=s.phone;document.getElementById("auxAcct").textContent=s.acct;document.getElementById("auxWait").textContent=s.wait;document.getElementById("intentPill").innerHTML="🤖 "+s.intent;document.getElementById("confPct").textContent=s.conf+"%";document.getElementById("jName").textContent=s.name;document.getElementById("jPhone").textContent=s.phone;document.getElementById("jIntent").textContent=s.intent;document.getElementById("hIntentToday").textContent=s.intent;document.getElementById("sumText").textContent=s.summary;const tr=document.getElementById("tagRow");tr.innerHTML="";s.tags.forEach(t=>{const sp=document.createElement("span");sp.className="tag";sp.textContent="🏷 "+t;tr.appendChild(sp);});const tx=document.getElementById("txBody");tx.innerHTML="";s.tx.forEach(m=>{const d=document.createElement("div");d.className="msg "+m.w;const w=document.createElement("span");w.className="who";w.textContent=m.w==="hyro"?"Hyro AI":"Caller";const b=document.createElement("div");b.className="bubble";b.textContent=m.t;d.appendChild(w);d.appendChild(b);tx.appendChild(d);});setTimeout(()=>{document.getElementById("confBar").style.width=s.conf+"%";},50);document.getElementById("ph").style.display="none";document.getElementById("aux").classList.add("on");document.getElementById("ic").classList.add("on");document.getElementById("statusPill").classList.add("engaged");document.getElementById("statusText").textContent="Engaged";document.getElementById("timer").classList.add("on");secs=0;tint=setInterval(()=>{secs++;const m=String(Math.floor(secs/60)).padStart(2,"0"),s2=String(secs%60).padStart(2,"0");document.getElementById("timer").textContent=m+":"+s2;document.getElementById("activeTaskTime").textContent=m+":"+s2;},1000);}
+function switchTab(id,el){document.querySelectorAll(".pane").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.getElementById("pane-"+id).classList.add("active");el.classList.add("active");}
+function resetDemo(){state="idle";clearInterval(tint);document.getElementById("incomingTask").style.display="none";document.getElementById("activeTask").style.display="none";document.getElementById("ic").classList.remove("on");document.getElementById("aux").classList.remove("on");document.getElementById("ph").style.display="";document.getElementById("statusPill").classList.remove("engaged");document.getElementById("statusText").textContent="Available";document.getElementById("timer").classList.remove("on");document.getElementById("timer").textContent="00:00";document.getElementById("confBar").style.width="0";document.querySelectorAll(".pane").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.querySelector(".pane").classList.add("active");document.querySelector(".tab").classList.add("active");}
+</script>
+</body>
+</html>
